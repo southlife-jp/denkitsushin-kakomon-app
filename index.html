@@ -3,11 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
+    <meta name="color-scheme" content="light" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="icon-512.png">
     <title>電気通信主任技術者過去問アプリ</title>
     <style>
       :root {
+        color-scheme: light;
         --bg: #edf1f6;
         --surface: #ffffff;
         --surface2: #f0f3f7;
@@ -34,33 +36,6 @@
         --fs-opt: 15.5px;
         --fs-exp: 15px;
         --shadow: 0 2px 8px rgba(26, 46, 80, 0.09);
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #10141a;
-          --surface: #1c232d;
-          --surface2: #252e3a;
-          --ink: #eef1f4;
-          --ink-soft: #a9b4c0;
-          --line: #39434f;
-          --accent: #6aa8ff;
-          --accent-ink: #0a1c38;
-          --accent-soft: #1d3355;
-          --grad-a: #3d84e8;
-          --grad-b: #1f5cb8;
-          --btn-shadow: 0 4px 14px rgba(0, 0, 0, .5);
-          --op-bg: #1d3355;
-          --ok: #6fce8b;
-          --ok-bg: #1e3a28;
-          --ng: #ff8a7d;
-          --ng-bg: #452219;
-          --warn: #e0b45c;
-          --note-bg: #3d3412;
-          --note-border: #8a7320;
-          --note-ink: #fde9a8;
-          --chip: #2d3540;
-          --shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
-        }
       }
       /* 文字サイズ切り替え（小・標準・大） */
       body[data-font="small"] { --fs-stem: 15px; --fs-opt: 14px; --fs-exp: 13.5px; }
