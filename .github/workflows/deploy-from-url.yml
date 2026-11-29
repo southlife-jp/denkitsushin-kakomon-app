@@ -1,6 +1,12 @@
 name: Deploy from URL
 on:
   workflow_dispatch:
+    inputs:
+      app_url:
+        description: "URL of the app HTML file to deploy as index.html"
+        required: true
+        default: "https://muse.ai/files/1388367334360044/990417303871151/kcjx074eka3x2fxni8jrxhfe/space.html"
+        type: string
 permissions:
   contents: write
 jobs:
@@ -10,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download latest app file
         run: |
-          curl -L -o index.html "https://muse.ai/files/1388367334360044/1498513929090414/yh3gunxzej6ztvvi5k51ho8l/space.html"
+          curl -L -o index.html "${{ inputs.app_url }}"
           ls -la index.html
           test $(stat -c%s index.html) -gt 20000000
       - name: Commit and push
