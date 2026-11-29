@@ -1,0 +1,18 @@
+name: Restore index.html
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore index.html from before deletion
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout 70d5c34 -- index.html
+          git add index.html
+          git commit -m "Restore index.html"
+          git push
