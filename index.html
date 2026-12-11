@@ -53,7 +53,7 @@
       button { font: inherit; cursor: pointer; }
       .wrap { max-width: 760px; margin: 0 auto; padding: 0 14px 28px; }
       /* クイズ画面は末尾に固定バー（約76px＋セーフエリア）より大きい余白を確保し、最後の選択肢までバーに隠れず読めるようにする */
-      body.in-quiz .wrap { padding-bottom: calc(132px + env(safe-area-inset-bottom)); }
+      body.in-quiz .wrap { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
 
       /* ヘッダー */
       header.top {
@@ -257,46 +257,24 @@
       }
       .answered-badge.ok { background: var(--ok-bg); color: var(--ok); }
       .answered-badge.ng { background: var(--ng-bg); color: var(--ng); }
-      /* 解き直しボタン：判定表示の下に出し、タップで未回答状態に戻して再回答できるようにする */
-      .retry-btn {
-        width: 100%; margin-top: 14px; min-height: 50px;
-        background: var(--surface); color: var(--accent);
-        border: 1.5px solid var(--accent); border-radius: 12px;
-        font-weight: 800; font-size: 15px;
-        transition: transform .12s ease, background .15s ease;
-      }
-      .retry-btn:active { transform: scale(.985); background: var(--accent-soft); }
-      @media (hover: hover) { .retry-btn:hover { background: var(--accent-soft); } }
-      /* 回答済み（正解・不正解どちらでも）の問題で、問題画面の一番上に常時表示する解き直しバー：
-         ヘッダー（sticky）の直下に sticky で張り付き、下までスクロールしなくても押せる。
-         目印と色は最新の保存結果に合わせる（.ok＝緑／.ng＝赤）。
+      /* 回答済みの問題で、問題画面の一番上に常時表示する正誤バー（表示のみ）。
+         解き直しの操作は下部バーの中央ボタン1つに統一し、ここにはボタンを置かない。
+         ヘッダー（sticky）の直下に sticky で張り付く。色は最新の保存結果に合わせる（.ok＝緑／.ng＝赤）。
          top の値は描画時に JS がヘッダーの実高さへ合わせる（下の値は2行ヘッダーの初期目安） */
       .top-retry-bar {
         position: sticky; top: 84px; z-index: 15;
         background: var(--bg);
         padding: 10px 0 8px;
       }
-      .top-retry-btn {
-        width: 100%; min-height: 52px;
+      .top-status {
+        width: 100%; min-height: 44px;
         display: flex; align-items: center; justify-content: center; gap: 9px;
         background: var(--surface); color: var(--ng);
         border: 1.5px solid var(--ng); border-radius: 12px;
         font-weight: 800; font-size: 15.5px;
         box-shadow: var(--shadow);
-        transition: transform .12s ease, background .15s ease;
       }
-      .top-retry-btn .trb-badge {
-        font-size: 12px; font-weight: 800; line-height: 1.5;
-        background: var(--ng-bg); color: var(--ng);
-        border-radius: 999px; padding: 2px 9px; white-space: nowrap;
-      }
-      .top-retry-btn:active { transform: scale(.985); background: var(--ng-bg); }
-      @media (hover: hover) { .top-retry-btn:hover { background: var(--ng-bg); } }
-      .top-retry-btn.ok { color: var(--ok); border-color: var(--ok); }
-      .top-retry-btn.ok .trb-badge { background: var(--ok-bg); color: var(--ok); }
-      .top-retry-btn.ok:active { background: var(--ok-bg); }
-      @media (hover: hover) { .top-retry-btn.ok:hover { background: var(--ok-bg); } }
-      @media (prefers-reduced-motion: reduce) { .top-retry-btn { transition: none; } }
+      .top-status.ok { color: var(--ok); border-color: var(--ok); }
       .stem { font-size: var(--fs-stem); font-weight: 700; line-height: 1.9; white-space: pre-wrap; word-break: break-word; }
       .statements { margin: 14px 0 4px; display: grid; gap: 10px; }
       .statement {
@@ -650,33 +628,45 @@
         position: fixed; left: 0; right: 0; z-index: 19;
         bottom: 0;
         background: var(--surface); border-top: 1px solid var(--line);
-        padding: 10px 14px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.07);
+        padding: 8px 14px calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.07);
       }
-      .actionbar-in { max-width: 760px; margin: 0 auto; display: flex; gap: 12px; }
+      /* 常に「戻る／答え合わせ（解き終わったら解き直し）／次へ」の3ボタンを表示する。
+         列幅は固定比率で、戻ると次へは同じ大きさ。文字が変わっても（答え合わせ→解き直し、
+         次へ→結果を見る）、グレーアウトしても、3ボタンの幅・高さは変わらない */
+      .actionbar-in {
+        max-width: 760px; margin: 0 auto; display: grid; gap: 8px;
+        grid-template-columns: 1fr 1.35fr 1fr;
+      }
+      /* 高さは問題文を圧迫しない48px（片手タップで押し間違えない下限）で固定 */
+      .actionbar .ab-prev, .actionbar .ab-main, .actionbar .ab-next {
+        width: 100%; height: 48px; min-height: 48px; padding: 0 4px;
+        border-radius: 12px; font-weight: 800; white-space: nowrap; line-height: 1.2;
+      }
       .actionbar .ab-prev {
-        flex: 0 0 92px; min-height: 56px; border-radius: 12px;
         border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
-        font-weight: 800; font-size: 15px;
+        font-size: 14.5px;
       }
       .actionbar .ab-main {
-        flex: 1; min-height: 56px; border-radius: 14px; border: none;
+        border: 1.5px solid transparent;
         background: linear-gradient(135deg, var(--grad-a), var(--grad-b)); color: #fff;
-        font-weight: 800; font-size: 17px; box-shadow: var(--btn-shadow);
+        font-size: 15.5px; box-shadow: var(--btn-shadow);
         transition: transform .12s ease, filter .15s ease;
       }
-      /* 「次の問題へ」は「答え合わせ」とは別のボタンとして常時表示する。
-         答え合わせ（青の塗り）と見分けられるよう、白地に青枠・青文字にする */
+      /* 「次へ」は答え合わせ（青の塗り）と見分けられるよう、白地に青枠・青文字にする。
+         大きさは「戻る」と同じ列幅・同じ高さ */
       .actionbar .ab-next {
         background: var(--surface); color: var(--accent);
         border: 1.5px solid var(--accent); box-shadow: none;
+        font-size: 14.5px;
       }
-      /* 答え合わせ・次の問題への2ボタンが並ぶとき（穴埋め）は3ボタン構成になるので、
-         前へを細くし、文字を少し小さくしてスマホ幅でも1行に収める */
-      .actionbar-in.has-check { gap: 8px; }
-      .actionbar-in.has-check .ab-prev { flex-basis: 68px; font-size: 14px; padding: 0 2px; }
-      .actionbar-in.has-check .ab-main { font-size: 15.5px; padding: 0 4px; white-space: nowrap; }
-      .actionbar .ab-main:active { transform: scale(.985); }
-      .actionbar .ab-main:disabled, .actionbar .ab-prev:disabled { opacity: .35; }
+      .actionbar .ab-main:active, .actionbar .ab-prev:active, .actionbar .ab-next:active { transform: scale(.985); }
+      /* 答えを入れていない間の答え合わせと、最初の問題の戻るはグレーアウトして押せない（大きさは不変） */
+      .actionbar .ab-main:disabled {
+        background: #c9d2de; color: #718096; box-shadow: none; cursor: default;
+      }
+      .actionbar .ab-prev:disabled {
+        background: var(--surface2); color: #9aa8ba; cursor: default;
+      }
 
       /* アカウント（ログイン・クラウド同期） */
       .sheet .ac-main-btn {
@@ -2074,7 +2064,7 @@
         var saved = r[q.id];
         var t = transient[q.id] || (transient[q.id] = {});
         // 「解き直し」として開いた問題は、保存済みの結果があっても未回答として再挑戦できる。
-        // 復習モードのほか、通常フローでも判定表示の「もう一度解く」から t.fresh が立つ。
+        // 復習モードのほか、通常フローでも下部バーの「解き直し」から t.fresh が立つ。
         // 記録（results）は再回答して判定されるまで消えず、その時点で最新結果に上書きされる
         var freshRetry = !!t.fresh;
         // 保存済みの結果がある問題は、開いた時点で判定表示にする（解き直し中の問題は除く）
@@ -2088,15 +2078,15 @@
         // カード内のタグも1行に圧縮する：科目名はパンくずと重複するので出さない。
         var majorLabel = categoryShort(q.cat);
         // 最新の保存結果がある（正解・不正解どちらでも）問題を判定表示で開いているとき、問題画面の一番上に
-        // 「もう一度解く」を常時表示（sticky）する。未回答では出さず、
-        // 解き直し中は judged が false になるため自動で消える。目印と色は最新の結果に合わせる
+        // 正誤だけを常時表示（sticky）する。解き直しのボタンは下部バー中央の1つだけにし、ここには置かない。
+        // 未回答では出さず、解き直し中は judged が false になるため自動で消える
         var showTopRetry = !!(saved && judged);
         var html = "";
         if (showTopRetry) {
           var topOk = !!saved.correct;
           html += '<div class="top-retry-bar" id="topRetryBar">' +
-            '<button type="button" class="top-retry-btn ' + (topOk ? "ok" : "ng") + '" id="topRetryBtn" aria-label="' + (topOk ? "正解した問題をもう一度解く" : "間違えた問題をもう一度解く") + '">' +
-            '<span class="trb-badge">' + (topOk ? "○ 正解" : "× 不正解") + '</span>もう一度解く</button></div>';
+            '<div class="top-status ' + (topOk ? "ok" : "ng") + '" role="status">' +
+            (topOk ? "○ 正解" : "× 不正解") + '</div></div>';
         }
         html += '<div class="qcard"><div class="qmeta">' +
           '<span class="tag keep">問' + meta.groupNo + '（' + esc(meta.session.sessionLabel) + '）</span>' +
@@ -2146,47 +2136,67 @@
 
         if (judged) {
           html += resultBox(q, saved, t);
-          // 回答済みの問題は何回でも解き直せる：記録は残したまま、画面状態だけ未回答に戻す
-          if (saved) html += '<button type="button" class="retry-btn" id="retryBtn">もう一度解く</button>';
+          // 解き直しは下部バー中央の「解き直し」ボタン1つだけ（ここには置かない）
         }
         html += '</div>';
 
-        // 画面下の固定アクションバー：主要ボタンを親指の届く位置に集約。
-        // 「答え合わせ」と「次の問題へ」は別ボタンとして並べる。次の問題へは
-        // 未回答・選択中・答え合わせ後のどの状態でも常に押せて、答え合わせを
-        // せずに次の問題へ進める（穴埋めで判定前でも次へ行ける）。
-        // 選択式・複合選択は選択肢をタップした時点で判定されるため答え合わせ
-        // ボタンはなく、次の問題へだけを常時表示する。最終問題では次へ進む
-        // 代わりに「結果を見る」を同じ位置に出す
-        var allPickedBar = q.type === "fill"
+        // 画面下の固定アクションバー：問題の種類・状態によらず、常に
+        // 「戻る／答え合わせ／次へ」の3ボタンを同じ大きさ・同じ位置で表示する。
+        // ・答えを入れていない間だけ、中央の「答え合わせ」をグレーアウトして押せなくする
+        //   （穴埋めは全空欄に入れたら、選択式・複合選択は選択肢を選んだら押せる）
+        // ・解き終わっている問題では、中央の文字が「解き直し」に変わり、押すと未回答に戻る
+        // ・「次へ」は未回答でも常に押せて、答え合わせをせずに進める。
+        //   最終問題では同じ大きさのまま「結果を見る」になる
+        var hasAnswer = q.type === "fill"
           ? q.blanks.every(function (b) { return t.blankPicks && t.blankPicks[b.key] !== undefined; })
-          : false;
-        html += '<div class="actionbar"><div class="actionbar-in' + (q.type === "fill" ? " has-check" : "") + '">' +
-          '<button type="button" class="ab-prev" id="prevBtn"' + (idx === 0 ? " disabled" : "") + '>← 前へ</button>';
-        if (q.type === "fill") {
-          // 答え合わせ済みのときは押せない状態で残し、ボタンの位置を変えない
+          : t.picked !== undefined;
+        html += '<div class="actionbar"><div class="actionbar-in">' +
+          '<button type="button" class="ab-prev" id="prevBtn"' + (idx === 0 ? " disabled" : "") + '>← 戻る</button>';
+        if (judged) {
+          html += '<button type="button" class="ab-main" id="retryBtn">解き直し</button>';
+        } else {
           html += '<button type="button" class="ab-main" id="barCheckBtn"' +
-            ((allPickedBar && !judged) ? "" : " disabled") + '>答え合わせ</button>';
+            (hasAnswer ? "" : " disabled") + '>答え合わせ</button>';
         }
         if (idx < list.length - 1) {
-          html += '<button type="button" class="ab-main ab-next" id="nextBtn">次の問題へ →</button>';
+          html += '<button type="button" class="ab-next" id="nextBtn">次へ →</button>';
         } else {
-          html += '<button type="button" class="ab-main ab-next" id="finishBtn">結果を見る</button>';
+          html += '<button type="button" class="ab-next" id="finishBtn">結果を見る</button>';
         }
         html += '</div></div><div id="afterCard"></div>' + sourceFooter();
         app.innerHTML = html;
 
         // イベント
+        // 選択式・複合選択：選択肢タップは選択だけを行い、判定は下部バーの「答え合わせ」で行う
         if (q.type !== "fill" && !judged) {
           var opts = app.querySelectorAll("[data-opt]");
           for (var k = 0; k < opts.length; k++) {
             opts[k].addEventListener("click", function () {
-              answerSingle(q, parseInt(this.getAttribute("data-opt"), 10));
+              var t2 = transient[q.id] || (transient[q.id] = {});
+              t2.picked = parseInt(this.getAttribute("data-opt"), 10);
+              view._keepScroll = true;
+              render();
             });
           }
         }
         if (q.type === "fill") bindFill(q, judged);
-        // 解き直し開始（結果表示下のボタンと、上部常時表示ボタンで共用）：
+        // 答え合わせ（下部バー中央）：答えが入っているときだけ押せる
+        var check = document.getElementById("barCheckBtn");
+        if (check) check.addEventListener("click", function () {
+          if (q.type === "fill") {
+            var tf = transient[q.id];
+            var allOk = q.blanks.every(function (b) { return tf.blankPicks[b.key] === b.answer; });
+            results()[q.id] = { correct: allOk, blankPicks: tf.blankPicks, at: Date.now() };
+            tf.judged = true;
+            saveStore();
+            view._keepScroll = true;
+            render();
+            scrollToResult();
+          } else {
+            answerSingle(q, transient[q.id].picked);
+          }
+        });
+        // 解き直し開始（下部バー中央の「解き直し」ボタン1つだけ）：
         // 保存済みの記録には触れず、画面状態（選択・判定）だけをリセットする。
         // 再回答して判定された時点で、記録は最新結果に上書きされる
         var startRetry = function () {
@@ -2197,8 +2207,6 @@
         };
         var retry = document.getElementById("retryBtn");
         if (retry) retry.addEventListener("click", startRetry);
-        var topRetry = document.getElementById("topRetryBtn");
-        if (topRetry) topRetry.addEventListener("click", startRetry);
         // 上部バーの sticky 位置を、2行構成ヘッダーの実高さの直下に合わせる
         var topBar = document.getElementById("topRetryBar");
         if (topBar) {
@@ -2389,17 +2397,7 @@
             render();
           });
         }
-        var check = document.getElementById("barCheckBtn");
-        if (check) check.addEventListener("click", function () {
-          var t = transient[q.id];
-          var allOk = q.blanks.every(function (b) { return t.blankPicks[b.key] === b.answer; });
-          results()[q.id] = { correct: allOk, blankPicks: t.blankPicks, at: Date.now() };
-          t.judged = true;
-          saveStore();
-          view._keepScroll = true;
-          render();
-          scrollToResult();
-        });
+        // 答え合わせの判定は renderQuiz 側で下部バー中央ボタンに配線する
       }
 
       function answerSingle(q, n) {
