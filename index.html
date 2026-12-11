@@ -1447,6 +1447,34 @@
           .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
       }
+      /* 問題文は「問いの説明文（指示文）」と「設問・本文」が改行なしでつながっているため、
+         その境目に空行を入れて段落を分ける。説明文は配点表記（例：（2点×4＝8点））で
+         終わるのが基本で、配点が省略されている科目では指示文（〜選べ。／〜記せ。と
+         続く「ただし、…」の条件文）や冒頭の「次の文章は、…である。」で終わる。
+         境目が特定できない問題（設問だけの問題など）はそのまま表示する。 */
+      function stemText(stem) {
+        var s = String(stem == null ? "" : stem);
+        var end = -1;
+        var m = s.match(/[（(][0-9０-９]+点(?:[×x][0-9０-９]+[＝=][0-9０-９]+点)?[）)]/);
+        if (m && m.index < 400) {
+          end = m.index + m[0].length;
+        } else {
+          m = s.slice(0, 400).match(/(選べ|記せ)。/);
+          // 本文の途中に現れる「選べ／記せ」を指示文と誤らないよう、冒頭3文以内だけを対象にする
+          if (m && s.slice(0, m.index).split("。").length <= 3) {
+            end = m.index + m[0].length;
+            var cond;
+            while ((cond = s.slice(end).match(/^(ただし|なお)、[^。]*。/))) end += cond[0].length;
+          } else if (s.indexOf("次の文章は") === 0) {
+            var dot = s.indexOf("。");
+            if (dot > 0) end = dot + 1;
+          }
+        }
+        if (end < 0) return s;
+        var rest = s.slice(end).replace(/^\s+/, "");
+        if (rest.length < 10) return s;
+        return s.slice(0, end) + "\n\n" + rest;
+      }
       function unitsOf(q) { return q.type === "fill" ? q.blanks.length : 1; }
       function sessionStats(sess) {
         var r = results(), answered = 0, correct = 0, totalQ = 0, totalU = 0;
@@ -1989,7 +2017,7 @@
             (saved.correct ? "○ 正解" : "× 不正解") + '）' + (freshRetry ? " ・解き直し中" : "") + '</span></div>';
         }
 
-        html += '<div class="stem">' + esc(q.stem) + '</div>';
+        html += '<div class="stem">' + esc(stemText(q.stem)) + '</div>';
 
         if (q.figure) {
           html += '<div class="fig-note">この問題は図・表を用いる問題です（図・表は出典PDF参照）。図・表は電気通信国家試験センター公開の試験問題PDFで確認してください。</div>';
