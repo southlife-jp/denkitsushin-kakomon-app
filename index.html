@@ -352,6 +352,65 @@
       .blank-opts .opt { padding: 12px 12px; min-height: 54px; font-size: calc(var(--fs-opt) - 1px); height: auto; max-height: none; overflow: visible; }
       .blank-opts .opt .onum { font-size: 21px; }
 
+      /* fill（共通選択肢）：全空欄で同じ解答群を使う問題は、解答群を点線枠の
+         グリッドで1回だけ出し、空欄を選んでから語をタップして入れる。
+         プルダウン／スクロール選択は使わず、タップ先は片手で押せる大きさにする */
+      .fill-instruction { font-size: 13.5px; color: var(--ink-soft); font-weight: 700; margin: 18px 0 0; line-height: 1.6; }
+      .blank-tabs {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
+        gap: 8px; margin-top: 10px;
+      }
+      .blank-tab {
+        display: flex; gap: 8px; align-items: flex-start; text-align: left; width: 100%;
+        min-height: 56px; padding: 10px 11px;
+        border: 1.5px solid var(--line); border-radius: 12px;
+        background: var(--surface); color: var(--ink); line-height: 1.5;
+      }
+      .blank-tab .bkey {
+        flex-shrink: 0; background: var(--chip); color: var(--ink-soft);
+        border-radius: 7px; padding: 1px 9px; font-size: 14px; font-weight: 800; line-height: 1.6;
+      }
+      .blank-tab .tab-body { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 700; word-break: break-word; }
+      .blank-tab .tab-body .none { color: var(--ink-soft); font-weight: 600; }
+      .blank-tab.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+      .blank-tab.active .bkey { background: var(--accent); color: var(--accent-ink); }
+      .blank-tab:active { background: var(--accent-soft); }
+      .blank-tab.ok { border-color: var(--ok); background: var(--ok-bg); }
+      .blank-tab.ng { border-color: var(--ng); background: var(--ng-bg); }
+      .blank-tab:disabled { cursor: default; opacity: 1; }
+      .answer-frame {
+        margin-top: 14px; border: 1.5px dashed var(--ink-soft); border-radius: 12px;
+        padding: 13px 12px 12px; background: var(--surface);
+      }
+      .frame-title { font-weight: 800; font-size: 15.5px; line-height: 1.5; }
+      .frame-target { font-size: 13.5px; color: var(--accent); font-weight: 800; margin: 2px 0 10px; line-height: 1.6; }
+      .shared-choices {
+        list-style: none; margin: 0; padding: 0;
+        display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch;
+      }
+      @media (min-width: 680px) { .shared-choices { grid-template-columns: repeat(4, 1fr); } }
+      @media (max-width: 359px) { .shared-choices { grid-template-columns: 1fr; } }
+      .shared-choice {
+        display: flex; gap: 7px; align-items: flex-start; text-align: left; width: 100%;
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px;
+        padding: 11px 10px; min-height: 56px; color: var(--ink);
+        font-size: calc(var(--fs-opt) - 1px); line-height: 1.55; word-break: break-word;
+      }
+      .shared-choice .cnum { flex-shrink: 0; font-size: 21px; line-height: 1.35; color: var(--ink-soft); }
+      .shared-choice .cbody { flex: 1; min-width: 0; padding-top: 2px; }
+      .shared-choice:active { background: var(--accent-soft); }
+      @media (hover: hover) { .shared-choice:not(:disabled):hover { border-color: var(--accent); } }
+      .shared-choice.is-picked { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+      .shared-choice.is-picked .cnum { color: var(--accent); }
+      .shared-choice:disabled { cursor: default; opacity: 1; }
+      .choice-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+      .choice-tag {
+        font-size: 11px; font-weight: 800; line-height: 1.6; white-space: nowrap;
+        border-radius: 999px; padding: 1px 8px; background: var(--accent); color: var(--accent-ink);
+      }
+      .choice-tag.ok { background: var(--ok); color: #fff; }
+      .choice-tag.ng { background: var(--ng); color: #fff; }
+
       .check-btn, .primary-btn {
         width: 100%; margin-top: 18px;
         background: linear-gradient(135deg, var(--grad-a), var(--grad-b)); color: #fff;
@@ -1946,7 +2005,7 @@
       }
 
       /* 選択肢の丸数字（①②③…） */
-      var CIRCLED = ["", "①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧"];
+      var CIRCLED = ["", "①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩", "⑪", "⑫", "⑬", "⑭", "⑮", "⑯", "⑰", "⑱", "⑲", "⑳"];
       function circled(n) { return CIRCLED[n] || String(n); }
 
       /* ----- クイズ画面 ----- */
@@ -2088,7 +2147,7 @@
         var startRetry = function () {
           var t2 = transient[q.id] || (transient[q.id] = {});
           t2.fresh = true; t2.judged = false;
-          delete t2.picked; delete t2.blankPicks;
+          delete t2.picked; delete t2.blankPicks; delete t2.activeBlank;
           render();
         };
         var retry = document.getElementById("retryBtn");
@@ -2120,8 +2179,26 @@
         if (fin) fin.addEventListener("click", function () { renderSessionResult(); });
       }
 
+      /* 全空欄で同じ選択肢（番号・文言とも一致）を使う穴埋めか。
+         共通ならその選択肢一覧を返し、空欄ごとに違う／空欄が1つだけなら null */
+      function sharedFillOptions(q) {
+        if (!q.blanks || q.blanks.length < 2) return null;
+        var first = q.blanks[0].options || [];
+        if (!first.length) return null;
+        for (var i = 1; i < q.blanks.length; i++) {
+          var opts = q.blanks[i].options || [];
+          if (opts.length !== first.length) return null;
+          for (var j = 0; j < first.length; j++) {
+            if (opts[j].n !== first[j].n || opts[j].text !== first[j].text) return null;
+          }
+        }
+        return first;
+      }
+
       function renderFill(q, t, judged, saved) {
         if (!t.blankPicks) t.blankPicks = {};
+        var shared = sharedFillOptions(q);
+        if (shared) return renderFillShared(q, t, judged, shared);
         var html = "";
         q.blanks.forEach(function (b) {
           var picked = t.blankPicks[b.key];
@@ -2145,6 +2222,88 @@
         return html;
       }
 
+      /* 共通選択肢の穴埋めで、いま入力先になっている空欄のキー。
+         明示的に選ばれていなければ、最初の未選択の空欄（全て選択済みなら先頭） */
+      function activeBlankKey(q, t) {
+        var i;
+        if (t.activeBlank) {
+          for (i = 0; i < q.blanks.length; i++) if (q.blanks[i].key === t.activeBlank) return t.activeBlank;
+        }
+        for (i = 0; i < q.blanks.length; i++) {
+          if (!t.blankPicks || t.blankPicks[q.blanks[i].key] === undefined) return q.blanks[i].key;
+        }
+        return q.blanks[0].key;
+      }
+
+      /* 共通選択肢の穴埋め：解答群は点線枠のグリッドで1回だけ出し、
+         空欄（ア）（イ）…を選んでから解答群の語をタップして入れる。
+         タップすると次の未選択の空欄へ自動で進むので、プルダウンを開いて
+         スクロールする必要はない。空欄タブには選んだ番号と語
+         （例：（ア）14「…」）が出る。判定後は解答群側にも
+         「（ア）正解」「（イ）回答」の札を付ける */
+      function renderFillShared(q, t, judged, shared) {
+        var textOf = {};
+        shared.forEach(function (o) { textOf[o.n] = o.text; });
+        var activeKey = judged ? null : activeBlankKey(q, t);
+        var firstKey = q.blanks[0].key;
+        var lastKey = q.blanks[q.blanks.length - 1].key;
+        var html = "";
+        if (!judged) {
+          html += '<p class="fill-instruction">空欄を選んで、解答群の語をタップしてください。選ぶと次の空欄へ進みます。</p>';
+        }
+        html += '<div class="blank-tabs" role="group" aria-label="入力する空欄を選ぶ">';
+        q.blanks.forEach(function (b) {
+          var picked = t.blankPicks[b.key];
+          var cls = "blank-tab", body;
+          if (judged) {
+            var ok = picked === b.answer;
+            cls += ok ? " ok" : " ng";
+            body = (ok ? "○ " : "× ") +
+              (picked === undefined ? "未選択" : picked + "「" + esc(textOf[picked] || "") + "」") +
+              (ok ? "" : '<br>正解は ' + b.answer + "「" + esc(textOf[b.answer] || "") + "」");
+          } else {
+            if (b.key === activeKey) cls += " active";
+            body = picked === undefined
+              ? '<span class="none">未選択</span>'
+              : picked + "「" + esc(textOf[picked] || "") + "」";
+          }
+          html += '<button type="button" class="' + cls + '" data-blank-tab="' + esc(b.key) + '"' +
+            ' aria-pressed="' + (b.key === activeKey ? "true" : "false") + '"' +
+            ' aria-label="空欄（' + esc(b.key) + '）を選ぶ"' +
+            (judged ? " disabled" : "") + '>' +
+            '<span class="bkey">（' + esc(b.key) + '）</span>' +
+            '<span class="tab-body">' + body + '</span></button>';
+        });
+        html += '</div>' +
+          '<div class="answer-frame">' +
+          '<div class="frame-title">〈（' + esc(firstKey) + '）〜（' + esc(lastKey) + '）の解答群〉</div>' +
+          (judged ? '<p class="frame-target">正解と、あなたの回答に札が付いています。</p>'
+                  : '<p class="frame-target">いま選ぶ空欄：（' + esc(activeKey) + '）</p>') +
+          '<div class="shared-choices">';
+        shared.forEach(function (o) {
+          var tags = "", anyPicked = false;
+          q.blanks.forEach(function (b) {
+            var picked = t.blankPicks[b.key];
+            if (judged) {
+              if (o.n === b.answer) tags += '<span class="choice-tag ok">（' + esc(b.key) + '）正解</span>';
+              else if (picked === o.n) tags += '<span class="choice-tag ng">（' + esc(b.key) + '）回答</span>';
+            } else if (picked === o.n) {
+              anyPicked = true;
+              tags += '<span class="choice-tag">（' + esc(b.key) + '）</span>';
+            }
+          });
+          html += '<button type="button" class="shared-choice' + (anyPicked ? " is-picked" : "") + '"' +
+            ' data-shared-opt="' + o.n + '"' +
+            (judged ? ' disabled' : ' aria-label="（' + esc(activeKey) + '）に ' + o.n + "「" + esc(o.text) + "」を入れる" + '"') + '>' +
+            '<span class="cnum">' + circled(o.n) + '</span>' +
+            '<span class="cbody"><span class="ctext">' + esc(o.text) + '</span>' +
+            (tags ? '<span class="choice-tags">' + tags + '</span>' : "") +
+            '</span></button>';
+        });
+        html += '</div></div>';
+        return html;
+      }
+
       function bindFill(q, judged) {
         if (judged) return;
         var btns = app.querySelectorAll("[data-blank]");
@@ -2153,6 +2312,34 @@
             var t = transient[q.id] || (transient[q.id] = {});
             if (!t.blankPicks) t.blankPicks = {};
             t.blankPicks[this.getAttribute("data-blank")] = parseInt(this.getAttribute("data-opt"), 10);
+            view._keepScroll = true;
+            render();
+          });
+        }
+        var tabs = app.querySelectorAll("[data-blank-tab]");
+        for (var ti = 0; ti < tabs.length; ti++) {
+          tabs[ti].addEventListener("click", function () {
+            var t = transient[q.id] || (transient[q.id] = {});
+            t.activeBlank = this.getAttribute("data-blank-tab");
+            view._keepScroll = true;
+            render();
+          });
+        }
+        var choices = app.querySelectorAll("[data-shared-opt]");
+        for (var ci = 0; ci < choices.length; ci++) {
+          choices[ci].addEventListener("click", function () {
+            var t = transient[q.id] || (transient[q.id] = {});
+            if (!t.blankPicks) t.blankPicks = {};
+            var key = activeBlankKey(q, t);
+            t.blankPicks[key] = parseInt(this.getAttribute("data-shared-opt"), 10);
+            // 次の未選択の空欄へ自動で進む（全て選択済みなら今の空欄のまま＝直し直せる）
+            var idx = 0;
+            for (var bi = 0; bi < q.blanks.length; bi++) if (q.blanks[bi].key === key) idx = bi;
+            t.activeBlank = key;
+            for (var step = 1; step <= q.blanks.length; step++) {
+              var cand = q.blanks[(idx + step) % q.blanks.length];
+              if (t.blankPicks[cand.key] === undefined) { t.activeBlank = cand.key; break; }
+            }
             view._keepScroll = true;
             render();
           });
