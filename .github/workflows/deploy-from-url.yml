@@ -5,7 +5,7 @@ on:
       app_url:
         description: "URL of the app HTML file to deploy as index.html"
         required: true
-        default: "https://muse.ai/files/1388367334360044/1716989333174795/h8018zog2tau153olutvk9n5/space.html"
+        default: "https://muse.ai/files/1388367334360044/1456444463370534/d7rdhh8ufh7ulijstl8lut2m/space.html"
         type: string
 permissions:
   contents: write
