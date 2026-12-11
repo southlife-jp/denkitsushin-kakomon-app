@@ -1506,6 +1506,30 @@
           .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
       }
+      /* A～Cの文章が本文に埋め込まれている問題（線路設備の穴埋めなど）では、
+         「…は、(カ)。A…。B…。C…。」と一続きになっているため、A・B・Cの
+         それぞれの前に空行を入れて段落を分ける。複合選択の問題はA・B・Cが
+         別々に表示されるので対象外（本文に埋め込まれていない）。
+         「A～C」の表記がある問題だけを対象にし、その後ろで「。A」「。B」「。C」を
+         順に探すことで、文中の「。CPU…」のような語を区切りと誤らないようにする。
+         A・B・Cの3つが順に見つからない問題はそのまま表示する。 */
+      function splitAbcStatements(s) {
+        var m = s.match(/[AＡ][〜～][CＣ]/);
+        if (!m) return s;
+        var letters = m[0].charAt(0) === "Ａ" ? ["Ａ", "Ｂ", "Ｃ"] : ["A", "B", "C"];
+        var pos = m.index + m[0].length;
+        var cuts = [];
+        for (var i = 0; i < letters.length; i++) {
+          var idx = s.indexOf("。" + letters[i], pos);
+          if (idx < 0) return s;
+          cuts.push(idx + 1);
+          pos = idx + 2;
+        }
+        for (var j = cuts.length - 1; j >= 0; j--) {
+          s = s.slice(0, cuts[j]) + "\n\n" + s.slice(cuts[j]);
+        }
+        return s;
+      }
       /* 問題文は「問いの説明文（指示文）」と「設問・本文」が改行なしでつながっているため、
          その境目に空行を入れて段落を分ける。説明文は配点表記（例：（2点×4＝8点））で
          終わるのが基本で、配点が省略されている科目では指示文（〜選べ。／〜記せ。と
@@ -1529,10 +1553,10 @@
             if (dot > 0) end = dot + 1;
           }
         }
-        if (end < 0) return s;
+        if (end < 0) return splitAbcStatements(s);
         var rest = s.slice(end).replace(/^\s+/, "");
-        if (rest.length < 10) return s;
-        return s.slice(0, end) + "\n\n" + rest;
+        if (rest.length < 10) return splitAbcStatements(s);
+        return splitAbcStatements(s.slice(0, end) + "\n\n" + rest);
       }
       function unitsOf(q) { return q.type === "fill" ? q.blanks.length : 1; }
       function sessionStats(sess) {
