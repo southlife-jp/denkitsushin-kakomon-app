@@ -630,8 +630,8 @@
         background: var(--surface); border-top: 1px solid var(--line);
         padding: 8px 14px calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.07);
       }
-      /* 常に「戻る／答え合わせ（解き終わったら解き直し）／次へ」の3ボタンを表示する。
-         列幅は固定比率で、戻ると次へは同じ大きさ。文字が変わっても（答え合わせ→解き直し、
+      /* 常に「戻る／回答する（解き終わったら解き直し）／次へ」の3ボタンを表示する。
+         列幅は固定比率で、戻ると次へは同じ大きさ。文字が変わっても（回答する→解き直し、
          次へ→結果を見る）、グレーアウトしても、3ボタンの幅・高さは変わらない */
       .actionbar-in {
         max-width: 760px; margin: 0 auto; display: grid; gap: 8px;
@@ -652,7 +652,7 @@
         font-size: 15.5px; box-shadow: var(--btn-shadow);
         transition: transform .12s ease, filter .15s ease;
       }
-      /* 「次へ」は答え合わせ（青の塗り）と見分けられるよう、白地に青枠・青文字にする。
+      /* 「次へ」は回答する（青の塗り）と見分けられるよう、白地に青枠・青文字にする。
          大きさは「戻る」と同じ列幅・同じ高さ */
       .actionbar .ab-next {
         background: var(--surface); color: var(--accent);
@@ -660,7 +660,7 @@
         font-size: 14.5px;
       }
       .actionbar .ab-main:active, .actionbar .ab-prev:active, .actionbar .ab-next:active { transform: scale(.985); }
-      /* 答えを入れていない間の答え合わせと、最初の問題の戻るはグレーアウトして押せない（大きさは不変） */
+      /* 答えを入れていない間の回答すると、最初の問題の戻るはグレーアウトして押せない（大きさは不変） */
       .actionbar .ab-main:disabled {
         background: #c9d2de; color: #718096; box-shadow: none; cursor: default;
       }
@@ -2141,11 +2141,11 @@
         html += '</div>';
 
         // 画面下の固定アクションバー：問題の種類・状態によらず、常に
-        // 「戻る／答え合わせ／次へ」の3ボタンを同じ大きさ・同じ位置で表示する。
-        // ・答えを入れていない間だけ、中央の「答え合わせ」をグレーアウトして押せなくする
+        // 「戻る／回答する／次へ」の3ボタンを同じ大きさ・同じ位置で表示する。
+        // ・答えを入れていない間だけ、中央の「回答する」をグレーアウトして押せなくする
         //   （穴埋めは全空欄に入れたら、選択式・複合選択は選択肢を選んだら押せる）
         // ・解き終わっている問題では、中央の文字が「解き直し」に変わり、押すと未回答に戻る
-        // ・「次へ」は未回答でも常に押せて、答え合わせをせずに進める。
+        // ・「次へ」は未回答でも常に押せて、回答せずに進める。
         //   最終問題では同じ大きさのまま「結果を見る」になる
         var hasAnswer = q.type === "fill"
           ? q.blanks.every(function (b) { return t.blankPicks && t.blankPicks[b.key] !== undefined; })
@@ -2156,7 +2156,7 @@
           html += '<button type="button" class="ab-main" id="retryBtn">解き直し</button>';
         } else {
           html += '<button type="button" class="ab-main" id="barCheckBtn"' +
-            (hasAnswer ? "" : " disabled") + '>答え合わせ</button>';
+            (hasAnswer ? "" : " disabled") + '>回答する</button>';
         }
         if (idx < list.length - 1) {
           html += '<button type="button" class="ab-next" id="nextBtn">次へ →</button>';
@@ -2167,7 +2167,7 @@
         app.innerHTML = html;
 
         // イベント
-        // 選択式・複合選択：選択肢タップは選択だけを行い、判定は下部バーの「答え合わせ」で行う
+        // 選択式・複合選択：選択肢タップは選択だけを行い、判定は下部バーの「回答する」で行う
         if (q.type !== "fill" && !judged) {
           var opts = app.querySelectorAll("[data-opt]");
           for (var k = 0; k < opts.length; k++) {
@@ -2180,7 +2180,7 @@
           }
         }
         if (q.type === "fill") bindFill(q, judged);
-        // 答え合わせ（下部バー中央）：答えが入っているときだけ押せる
+        // 回答する（下部バー中央）：答えが入っているときだけ押せる
         var check = document.getElementById("barCheckBtn");
         if (check) check.addEventListener("click", function () {
           if (q.type === "fill") {
@@ -2397,7 +2397,7 @@
             render();
           });
         }
-        // 答え合わせの判定は renderQuiz 側で下部バー中央ボタンに配線する
+        // 回答の判定は renderQuiz 側で下部バー中央ボタンに配線する
       }
 
       function answerSingle(q, n) {
